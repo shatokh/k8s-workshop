@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - k8s-net
+
+  api:
+    build:
+      context: ./services/api
+    container_name: api
+    ports:
+      - "8080:8080"
+    environment:
+      - REDIS_ADDR=redis:6379
+    depends_on:
+      - redis
+    networks:
+      - k8s-net
+
+  frontend:
+    build:
+      context: ./services/frontend
+    container_name: frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    networks:
+      - k8s-net
+
+networks:
+  k8s-net:
+    driver: bridge
